@@ -1,0 +1,24 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//bazel/internal/rules_ios:mojo_aot_library.bzl", "mojo_aot_library")
+
+mojo_aot_library(
+    name = "core_kernels_obj",
+    src = "core_kernels.mojo",
+    target_triple = "arm64-apple-ios14.0",
+)
+
+mojo_aot_library(
+    name = "simple_kernel_obj",
+    src = "simple_kernel.mojo",
+    target_triple = "arm64-apple-ios14.0",
+)
+
+# Bundle them so the framework rule still finds them cleanly
+cc_library(
+    name = "simple_kernel_ios",
+    srcs = [
+        ":core_kernels_obj",
+        ":simple_kernel_obj",
+    ],
+    visibility = ["//visibility:public"],
+)

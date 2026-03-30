@@ -1,0 +1,13 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+cc_library(
+    name = "model_runner",
+    srcs = ["model_runner.cpp"],
+    hdrs = ["model_runner.h"],
+    copts = ["-std=c++20"],
+    deps = [
+        "//max:CAPI.headers",
+        "//max/ios/metal:metal_backend",
+    ],
+    visibility = ["//visibility:public"],
+)

@@ -61,6 +61,7 @@ declare_tools()
             "//:linux_aarch64": ":linux-aarch64-{}".format(tool),
             "//:linux_x86_64": ":linux-x86_64-{}".format(tool),
             "@platforms//os:macos": ":macos-{}".format(tool),
+            "@platforms//os:ios": ":ios-{}".format(tool),
         }),
         tags = [
             "manual",
@@ -94,6 +95,10 @@ builtin_module_map(
         "@platforms//os:macos": [
             "@clang-macos//:include_dir",
             "@sysroot-macos//sysroot:root",
+        ],
+        "@platforms//os:ios": [
+            "@clang-macos//:include_dir",
+            "@sysroot-ios//sysroot:root",
         ],
     }),
     tags = ["manual"],

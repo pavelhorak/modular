@@ -20,8 +20,11 @@ modular_wheel_repository = use_repo_rule("//bazel:modular_wheel_repository.bzl",
 modular_wheel_repository(name = "modular_wheel")
 
 macos_sysroot_repository = use_repo_rule("//bazel/internal/cc-toolchain:macos_sysroot_repository.bzl", "macos_sysroot_repository")
-
 macos_sysroot_repository(name = "sysroot-macos")
+
+ios_sysroot_repository = use_repo_rule("//bazel/internal/cc-toolchain:ios_sysroot_repository.bzl", "ios_sysroot_repository")
+ios_sysroot_repository(name = "sysroot-ios")
+
 
 include("//bazel:mojo.MODULE.bazel")
 

@@ -1,0 +1,7 @@
+[Kernels] Initial scaffolding for iOS AOT Port
+
+BEGIN_PUBLIC
+[Kernels] Initial scaffolding for iOS AOT Port
+
+This introduces the foundational architecture to compile Mojo kernels Ahead-Of-Time (AOT) for iOS. It bypasses JIT restrictions by utilizing standard object file emission and provides C++ shims for the Compiler-RT. It also introduces the Metal and CoreML backend HAL scaffold for device execution on Apple Silicon.
+END_PUBLIC

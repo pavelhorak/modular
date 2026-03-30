@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+cc_binary(
+    name = "hello_ios_exe",
+    srcs = ["hello_ios.o"],
+    deps = ["//max/ios/runtime:mojo_runtime_stubs"],
+    tags = ["manual"],
+)

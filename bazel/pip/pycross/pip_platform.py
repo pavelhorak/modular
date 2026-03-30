@@ -24,6 +24,7 @@ SUPPORTED_PLATFORMS = {
     ("linux", "aarch64"),
     ("linux", "x86_64"),
     ("darwin", "arm64"),
+    ("ios", "arm64"),
 }
 
 # NOTE: Order matters, earlier ones will be preferred. This list must be
@@ -176,7 +177,7 @@ class Platform:
     def constraint(self) -> str:
         """Return the platform constraint for bazel."""
         suffix = "-freethreaded" if self.is_freethreaded else ""
-        if self.operating_system == "darwin":
+        if self.operating_system in ["darwin", "ios"]:
             return f":_env_python_{self.python_version}_aarch64-apple-darwin{suffix}"
         return f":_env_python_{self.python_version}_{self.arch}-unknown-linux-gnu{suffix}"
 

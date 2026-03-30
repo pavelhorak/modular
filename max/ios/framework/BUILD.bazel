@@ -1,0 +1,34 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# Combine all the AOT iOS components into a single static library
+cc_library(
+    name = "max_engine_ios",
+    deps = [
+        "//max/ios/metal:metal_backend",
+        "//max/ios/coreml:coreml_backend",
+        "//max/ios/model:model_runner",
+        "//max/ios/runtime:mojo_runtime_stubs",
+        "//max/ios/kernels:simple_kernel_ios",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+# In a real Bazel project for iOS, we'd use `rules_apple` to generate the XCFramework
+# Here, we represent the intent of creating `MAX.xcframework` using the static outputs.
+
+genrule(
+    name = "create_xcframework",
+    srcs = [
+        ":max_engine_ios",
+        "//max:CAPI.headers",
+    ],
+    outs = ["MAX.xcframework.zip"],
+    cmd = """
+    # Scaffold for xcodebuild -create-xcframework
+    # In a full build, this extracts the .a from the cc_library and runs:
+    # xcodebuild -create-xcframework -library libmax_engine_ios.a -headers <CAPI> -output MAX.xcframework
+    echo "Creating MAX.xcframework zip archive for iOS distribution..."
+    touch $@
+    """,
+    visibility = ["//visibility:public"],
+)

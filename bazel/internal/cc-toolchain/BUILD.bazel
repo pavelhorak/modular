@@ -43,6 +43,17 @@ cc_sysroot(
     sysroot = "@sysroot-macos//sysroot:root",
 )
 
+cc_sysroot(
+    name = "ios_sysroot",
+    actions = [
+        "@rules_cc//cc/toolchains/actions:compile_actions",
+        "@rules_cc//cc/toolchains/actions:link_actions",
+    ],
+    allowlist_include_directories = ["@sysroot-ios//sysroot:root"],
+    data = ["@sysroot-ios//sysroot:directory"],
+    sysroot = "@sysroot-ios//sysroot:root",
+)
+
 [
     cc_toolchain(
         name = "{}_clang_toolchain".format(platform),
@@ -50,6 +61,8 @@ cc_sysroot(
             "//:linux_x86_64": [":linux_sysroot_x86_64"],
             "//:linux_aarch64": [":linux_sysroot_aarch64"],
             "@platforms//os:macos": [":macos_sysroot"],
+            "@platforms//os:ios": [":ios_sysroot"],
+            "//conditions:default": [],
         }) + [
             "//bazel/internal/cc-toolchain/args:resource_dir_args",
             "//bazel/internal/cc-toolchain/args:compile_and_link_args",
@@ -72,6 +85,7 @@ cc_sysroot(
         }),
         artifact_name_patterns = select({
             "@platforms//os:macos": [":macos-dylib-pattern"],
+            "@platforms//os:ios": [":macos-dylib-pattern"],
             "//conditions:default": [],
         }),
         compiler = "clang",
@@ -118,10 +132,14 @@ cc_sysroot(
             "@platforms//os:macos": [
                 "//bazel/internal/cc-toolchain/features:generate_dsym",
             ],
+            "@platforms//os:ios": [
+                "//bazel/internal/cc-toolchain/features:generate_dsym",
+            ],
             "//conditions:default": [],
         }),
         make_variables = select({
             "@platforms//os:macos": [":macos_stack_frame"],
+            "@platforms//os:ios": [":macos_stack_frame"],
             "//conditions:default": [],
         }),
         module_map = "//bazel/internal/cc-toolchain/tools:builtin_module_map",
@@ -175,6 +193,17 @@ toolchain(
     ],
     tags = [TOP_LEVEL_TAG],  # Used from MODULE.bazel
     toolchain = ":macos_clang_toolchain",
+    toolchain_type = "@bazel_tools//tools/cpp:toolchain_type",
+)
+
+toolchain(
+    name = "ios-toolchain",
+    exec_compatible_with = [
+        "@platforms//cpu:aarch64",
+        "@platforms//os:ios",
+    ],
+    tags = [TOP_LEVEL_TAG],  # Used from MODULE.bazel
+    toolchain = ":ios_clang_toolchain",
     toolchain_type = "@bazel_tools//tools/cpp:toolchain_type",
 )
 

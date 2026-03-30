@@ -133,6 +133,14 @@ config_setting(
     ],
 )
 
+config_setting(
+    name = "ios_arm64",
+    constraint_values = [
+        "@platforms//cpu:aarch64",
+        "@platforms//os:ios",
+    ],
+)
+
 alias(
     name = "lint",
     actual = "//bazel/lint",
@@ -227,6 +235,14 @@ platform(
         "test.resources:gpu-memory": DEFAULT_GPU_MEMORY,
         "test.resources:gpu-1": "0.01",
     },
+)
+
+platform(
+    name = "ios-platform",
+    constraint_values = [
+        "@platforms//cpu:aarch64",
+        "@platforms//os:ios",
+    ],
 )
 
 string_flag(

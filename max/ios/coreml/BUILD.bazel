@@ -1,0 +1,21 @@
+load("@rules_cc//cc:defs.bzl", "objc_library")
+
+objc_library(
+    name = "coreml_backend",
+    srcs = ["coreml_device.mm"],
+    hdrs = ["coreml_device.h"],
+    copts = [
+        "-fobjc-arc",
+        "-std=c++20",
+        "-Imax/include",
+        "-I.",
+    ],
+    deps = [
+        "//max:CAPI.headers",
+    ],
+    sdk_frameworks = [
+        "CoreML",
+        "Foundation",
+    ],
+    visibility = ["//visibility:public"],
+)

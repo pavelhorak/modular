@@ -1,0 +1,7 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+cc_library(
+    name = "mojo_runtime_stubs",
+    srcs = ["runtime_stubs.cpp"],
+    visibility = ["//visibility:public"],
+)
