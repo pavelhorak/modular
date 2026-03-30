@@ -1,0 +1,7 @@
+[Kernels] Finalized iOS AOT Integration
+
+BEGIN_PUBLIC
+[Kernels] Finalized iOS AOT Integration
+
+This completes the initial proof of concept for the iOS port by implementing custom AOT Mojo compilation rules in Bazel (`mojo_aot_library`), demonstrating zero-copy memory abstraction over Metal `MTLBuffer`, and writing comprehensive documentation on how to deploy the resulting XCFramework using Xcode.
+END_PUBLIC

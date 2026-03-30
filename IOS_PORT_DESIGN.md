@@ -111,4 +111,39 @@ While Apple's native stack (Core ML / MPSGraph) is excellent for general consume
 4.  **Low-Bit Quantization:** *Winner: MAX.* Core ML relies on Apple's specific formats. MAX allows custom, fused dequantize-and-matmul kernels (e.g., extracting 4-bit packed integers into FP16 registers on the fly) to run state-of-the-art models in extremely constrained memory environments.
 5.  **Zero Cold-Start Latency:** *Winner: MAX.* Core ML compiles execution graphs at runtime, leading to app launch delays. MAX AOT kernels start instantly.
 
-**Verdict:** MAX on iOS transforms the iPhone/iPad from a "Target for Model Export" into a first-class development environment, providing C-like control over Apple Silicon while maintaining the safety and productivity of Mojo.
+## 7. How to Test MAX on iOS
+
+To test the MAX engine natively using the architecture built in this repository, you will use the Xcode IDE environment along with our custom Bazel toolchain.
+
+Here is the exact step-by-step workflow to get the SwiftUI demo app running on your iPhone or iOS Simulator:
+
+### Step 1: Generate the `MAX.xcframework`
+First, we use Bazel to run our automated cross-compilation pipeline. This step invokes the Mojo compiler, builds the C++ runtime stubs, compiles the Metal and CoreML backends, and packages everything into an iOS framework.
+
+```bash
+./bazelw build --platforms=//:ios-platform //max/ios/framework:create_xcframework
+```
+
+### Step 2: Unzip the Framework into the Xcode Project
+The Bazel build generates a zip file containing the compiled framework. We need to extract this into our Xcode project folder so Xcode can link against it.
+
+```bash
+mkdir -p max/ios/XcodeProject/Frameworks
+unzip bazel-bin/max/ios/framework/MAX.xcframework.zip -d max/ios/XcodeProject/Frameworks/
+```
+
+### Step 3: Open the Project in Xcode
+Now, transition from the terminal to Xcode.
+
+1. Open the **`max/ios/XcodeProject/MAXDemoApp.xcodeproj`** file in Xcode.
+2. In the Xcode navigator, ensure that the `Frameworks/MAX.xcframework` is successfully linked in your target's **"Frameworks, Libraries, and Embedded Content"** section.
+
+### Step 4: Build and Run
+1. At the top of the Xcode window, select your target device. You can choose a physical iPhone plugged into your Mac, or any **iOS Simulator** (e.g., iPhone 15 Pro).
+2. Hit the **"Play"** button (or press `Cmd + R`) to Build and Run.
+
+### What You Will See in the App
+Once the app launches on the device/simulator, you will see the SwiftUI interface we designed (`ContentView.swift`). 
+
+*   Tap **"Initialize CoreML & Metal Engine"**: You will see Xcode's console print output from our C++ `model_runner.cpp`, verifying that the Metal (`id<MTLDevice>`) and CoreML (`MLModelConfiguration`) hardware backends were successfully initialized via the C-API.
+*   Tap **"Run Inference"**: The app will pass dummy tensor data (using our Zero-Copy `MTLBuffer` scaffold) and invoke the AOT-compiled Mojo Kernel (`max_ios_test_function(40, 2)`). If successful, you'll see a log in Xcode confirming that **Mojo code executed natively on iOS**!
